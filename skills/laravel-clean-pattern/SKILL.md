@@ -1,18 +1,81 @@
 ---
 name: laravel-clean-pattern
 description: >-
-  Master Laravel Clean Architecture skill grounded in SOLID principles and Design Patterns.
-  Use when creating, refactoring, or auditing Laravel APIs and backend features using SOLID
-  (SRP, OCP, LSP, ISP, DIP), Repository, Strategy, Decorator, Pipeline, Action, Factory/DTO,
-  Observer/Events, Centralized API Responses, Backed Enums, FormRequests, API Resources,
-  Reusable Services, Scoped Caching & N+1 Prevention, Auth Security Hardening, Multi-Language
-  Locale Middleware (default en/ar), Security Headers, AES-256-GCM Encrypted Browser Responses,
-  Postman Collections for APIs, and Local Composer Packages.
+  Universal Laravel 12+ Clean Architecture master skill for creating any new project or
+  refactoring existing APIs. Grounded in SOLID principles and Design Patterns (Repository,
+  Strategy, Decorator, Pipeline, Action, DTO, Events), with Day-1 security bootstrap,
+  centralized API responses, EN/AR i18n, Backed Enums, FormRequests, API Resources, N+1
+  prevention, security middleware, AES-256-GCM response encryption, and Postman collections.
 ---
 
-# Laravel Clean Pattern — Unified Master Skill
+# Laravel Clean Pattern — Universal Master Skill
 
-A single, self-contained production architecture playbook for Laravel 12+ / PHP 8.3+ APIs. Enforces **SOLID principles**, pragmatic **Design Patterns**, thin controllers, typed contracts, zero N+1 queries, full `en`/`ar` multi-language localization, hardened auth & middleware security, AES-256-GCM response encryption, and automated Postman collections.
+A single, project-agnostic production architecture playbook for **creating any new Laravel 12+ / PHP 8.3+ project** (SaaS, E-Commerce, Marketplace, Booking, Fintech, Mobile/SPA API) or refactoring existing backends. Enforces **SOLID principles**, pragmatic **Design Patterns**, thin controllers, typed contracts, zero N+1 queries, full `en`/`ar` multi-language localization, Day-1 security hardening, AES-256-GCM response encryption, and automated Postman collections.
+
+---
+
+## 0. Creating Any New Laravel Project (Single-Module Architecture Bootstrap)
+
+Whenever starting a brand-new Laravel project, **split every business domain into its own self-contained single module** under `app/Modules/<ModuleName>/`, and keep only cross-cutting infrastructure in `app/Shared/`:
+
+1. **Scaffold & Guard:**
+   - Initialize Laravel (`composer create-project laravel/laravel <project-name>`).
+   - Keep `.env` out of Git, maintain placeholder-only `.env.example`, and enable `Model::preventLazyLoading(! app()->isProduction())` in `AppServiceProvider::boot()`.
+2. **Create the Modular Folder Skeleton (`app/Shared/` + `app/Modules/<ModuleName>/`):**
+   ```text
+   app/
+   ├── Shared/                                   # Cross-cutting infrastructure only (no business domain)
+   │   ├── Http/
+   │   │   ├── Controllers/BaseController.php    # Centralized ApiResponse JSON helpers
+   │   │   └── Middleware/                       # SetAppLocale, SecurityHeaders, EncryptBrowserResponses
+   │   ├── Services/BrowserResponseCrypto.php    # Shared AES-256-GCM transport crypto
+   │   ├── Support/ApiResponse.php               # Unified { success, message, data } builder
+   │   └── ValueObjects/Money.php                # Shared immutable Value Objects
+   └── Modules/
+       └── <ModuleName>/                         # e.g. Auth, Users, Catalog, Orders, Billing
+           ├── Providers/<ModuleName>ServiceProvider.php  # Binds contracts, routes, migrations, lang
+           ├── Routes/api.php                    # Module-scoped routes (/api/v1/<module>)
+           ├── Http/
+           │   ├── Controllers/                  # Thin HTTP orchestrators only
+           │   ├── Requests/                     # FormRequests (prepareForValidation & toDto)
+           │   └── Resources/                    # Typed JsonResources (whenLoaded / whenCounted)
+           ├── Actions/                          # Multi-repository single-use invokable use cases
+           ├── Data/                             # Immutable final readonly DTOs
+           ├── Enums/                            # PHP 8.1+ Backed Enums with localized label()
+           ├── Events/                           # Domain events & PrivateChannel broadcasts
+           ├── Listeners/                        # Queued listeners reacting to other modules' events
+           ├── Models/                           # Eloquent models with explicit $fillable & casts()
+           ├── Policies/                         # Authorization & ownership (IDOR prevention)
+           ├── Repositories/
+           │   ├── Contracts/                    # Segregated *RepositoryInterface contracts
+           │   └── *Repository.php               # Eloquent queries, transactions & lockForUpdate
+           ├── Services/                         # Cohesive domain services (scoped caching, Strategy/Decorator)
+           ├── Database/
+           │   ├── Migrations/                   # Module-owned migrations (loaded by provider)
+           │   └── Factories/                    # Module model factories
+           └── Lang/
+               ├── en/messages.php               # Module EN translations (100% parity with ar)
+               └── ar/messages.php               # Module AR translations (100% parity with en)
+   lang/
+   ├── en/messages.php                           # Shared/global EN messages
+   └── ar/                                       # Shared/global AR messages & validation.php
+   postman/
+   └── <project>.postman_collection.json         # Auto-maintained v2.1.0 API collection
+   ```
+3. **Plug-and-Play Insert / Eject Modules (Clean Repository Pattern):**
+   - **Auto-Discovery (`App\Shared\Providers\ModuleRegistryProvider`):** Register `ModuleRegistryProvider` once in `bootstrap/providers.php` to auto-discover every `app/Modules/<Module>/Providers/<Module>ServiceProvider.php` (respecting `config/modules.php` enable/disable toggles).
+   - **Self-Contained Module Ownership:** Each `<Module>ServiceProvider` owns 100% of its `Repositories/Contracts/*Interface` → `*Repository` bindings, `Config/<module>.php` (`mergeConfigFrom`), `Policies` (`Gate::policy`), `Routes/api.php`, `Database/Migrations`, `Lang/{en,ar}` (`__('orders::messages.*')`), and `Event::listen(...)` subscriptions. **Never edit global files to wire a module.**
+   - **Zero-Friction Insert & Eject:**
+     - **Insert:** Drop `app/Modules/<NewModule>/` into `app/Modules/` → repositories, routes, migrations, translations, policies, and listeners activate automatically.
+     - **Eject:** Delete `app/Modules/<Module>/` (or toggle it `false` in `config/modules.php`) → zero broken imports, routes, migrations, or DI bindings anywhere else in the app.
+   - **Zero Cross-Module Model Leaks:** Module A **NEVER** queries Module B's Eloquent `Model` directly or adds hard DB foreign keys into an ejectable module's tables. Cross-module interaction goes ONLY through:
+     - **Shared Contracts + Null Object Fallback** (`app/Shared/Contracts/*Interface` with a safe no-op default bound in `ModuleRegistryProvider`, overridden when the target module is inserted), OR
+     - **Domain Events** + module-local queued `Listener`s (Observer/Pub-Sub).
+   - **Blueprint:** [ModuleServiceProviderTemplate.php](./examples/ModuleServiceProviderTemplate.php).
+4. **Wire Global Middleware & Day-1 Security:**
+   - Register in `bootstrap/app.php`: `trustProxies(at: '*')` → `SetAppLocale` → `SecurityHeaders` → (optional) `EncryptBrowserResponses`.
+   - Lock down `config/cors.php`, secure session cookies, `RateLimiter` rules, Policies/ownership checks, upload validation, and `composer audit` (see Section 6).
+5. **Build & Verify:** Build every feature inside its module with SOLID + Design Patterns + 5-Layer Clean Pattern + `en`/`ar` translations + Postman collection updates + automated audits.
 
 ---
 
@@ -85,7 +148,7 @@ All endpoints MUST return JSON through `App\Support\ApiResponse` ([ApiResponse.p
 ### Backed Enums (`app/Enums/`)
 - Use PHP 8.1+ Backed Enums (`enum Status: string`, `enum PriceTier: int`) instead of magic strings.
 - Provide localized `label(): string` (`__('messages.*')`), `color(): string`, `icon(): string`, `options(): array`, and safe `fromCode(?string $code): ?self` (`strtoupper(trim(...))` + `self::tryFrom(...)`).
-- For live API-updated values (e.g., `Currency::egpRate()`), delegate to a request-scoped service (`app(ExchangeRateService::class)->egpPerUnit($this->value)`) while keeping a terminal static fallback (`defaultEgpRate(): float`) to prevent circular recursion.
+- For live API-updated values (e.g., `Currency::exchangeRate()`), delegate to a request-scoped service (`app(ExchangeRateService::class)->rateFor($this->value)`) while keeping a terminal static fallback (`defaultRate(): float`) to prevent circular recursion.
 - Cast enum columns in Eloquent `casts()` and validate inputs with `Rule::enum(MyEnum::class)`.
 
 ### FormRequests (`app/Http/Requests/**`)
@@ -97,7 +160,7 @@ All endpoints MUST return JSON through `App\Support\ApiResponse` ([ApiResponse.p
 ### API Resources (`app/Http/Resources/*Resource.php`)
 - Never return raw Eloquent models directly.
 - Cast scalars explicitly (`(int)`, `(float)`, `(bool)`, `?string`) and format dates with `->toIso8601String()`.
-- Always use `$this->whenLoaded('relation', ...)` and `$this->whenCounted('games')` to prevent lazy-loading N+1 queries.
+- Always use `$this->whenLoaded('relation', ...)` and `$this->whenCounted('items')` to prevent lazy-loading N+1 queries.
 - Guard private fields (payment handles, tokens, credentials) with `$this->when($isOwner, ...)` or `$this->mergeWhen(...)`.
 
 ---
@@ -112,7 +175,7 @@ All endpoints MUST return JSON through `App\Support\ApiResponse` ([ApiResponse.p
 
 ### Reusable Services & N+1 Prevention (`app/Services/`)
 - Enforce `Model::preventLazyLoading(! app()->isProduction())` in `AppServiceProvider::boot()`.
-- Eager-load relations with explicit columns (`->with(['owner:id,name'])`) and counts (`->withCount('games as live_games_count')`).
+- Eager-load relations with explicit columns (`->with(['owner:id,name'])`) and counts (`->withCount('items as items_count')`).
 - Batch cache reads with `Cache::many($keys)` and bulk DB lookups with `whereIn(...)->get()->keyBy('id')`.
 - Chunk bulk writes via `upsert()` or `array_chunk($rows, 100)`.
 
@@ -151,6 +214,15 @@ Register middlewares in this exact order:
 - Layer `RateLimiter` rules in `AppServiceProvider`: per-IP + per-normalized-phone limits (`10/min/IP` + `5/min` & `20/hr` per phone).
 - Authenticated password changes (`PATCH /api/v1/auth/password`) verify `Hash::check($current, $user->password)` and throttle with `auth-login`.
 
+### New Project Security Checklist (Apply on Day 1)
+When bootstrapping any new Laravel project, enforce these baseline security controls immediately:
+1. **Secrets & Environment:** Never commit `.env` or private keys; keep `.env.example` placeholder-only; enforce `APP_DEBUG=false` in production; gate debug tools (`Telescope`, `Horizon`) behind non-guessable paths and admin auth.
+2. **Mass Assignment & SQLi:** Define explicit `$fillable` on every model (never `$guarded = []` on user-editable models); pass only `$request->validated()` or typed DTOs; never interpolate user input into `DB::raw()` / `whereRaw()` / `orderByRaw()` — bind parameters and whitelist sort columns.
+3. **IDOR & Authorization:** Enforce Policies (`Gate::authorize(...)`) or explicit ownership checks (`$model->isOwnedBy($user)`) on every read/write of user-owned records; consider ULIDs/UUIDs for public resource IDs.
+4. **CORS & Cookies:** Never combine `allowed_origins => ['*']` with `supports_credentials => true` in `config/cors.php`; whitelist exact frontend origins and set `SESSION_SECURE_COOKIE=true`, `http_only=true`, `same_site=lax`, `SESSION_ENCRYPT=true`.
+5. **File Uploads & SSRF:** Validate uploads by MIME + extension + max size, store with random `Str::uuid()` names on private/non-executable disks; restrict outbound HTTP calls to `https://` allowlisted hosts (blocking loopback/private metadata IPs like `127.0.0.1` and `169.254.169.254`).
+6. **Dependency & Token Hygiene:** Run `composer audit` (and `npm audit` if frontend exists); revoke old tokens on password change/reset; never leak account existence on forgot-password endpoints.
+
 ---
 
 ## 7. Postman Collection (API Projects) & Local Composer Packages
@@ -171,6 +243,7 @@ Whenever a project exposes endpoints in `routes/api.php`:
 ## 8. Blueprints, Automated Audits & Mandatory Verification
 
 ### Copy-Paste Blueprints
+- [ModuleServiceProviderTemplate.php](./examples/ModuleServiceProviderTemplate.php) — Self-Contained Module `ServiceProvider` (Bindings, Routes, Migrations & Translations)
 - [StrategyAndDecoratorTemplate.php](./examples/StrategyAndDecoratorTemplate.php) — Value Object, Strategy + Resolver, Decorator & Container Tagging
 - [RepositoryTemplate.php](./examples/RepositoryTemplate.php) — Contract, Repository, Binding & Thin Controller
 - [ApiResponse.php](./examples/ApiResponse.php) — Centralized JSON Response Builder

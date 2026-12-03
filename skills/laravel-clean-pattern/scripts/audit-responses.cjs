@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Audit Laravel controllers and services for raw response()->json() calls.
- * Usage: node audit-responses.js [projectRoot]
+ * Usage: node audit-responses.cjs [projectRoot]
  */
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +10,21 @@ const root = process.argv[2] || process.cwd();
 const dirs = [
   path.join(root, 'app', 'Http', 'Controllers'),
   path.join(root, 'app', 'Services'),
+  path.join(root, 'app', 'Shared', 'Services'),
 ].filter((d) => fs.existsSync(d));
+
+const modulesDir = path.join(root, 'app', 'Modules');
+if (fs.existsSync(modulesDir)) {
+  for (const entry of fs.readdirSync(modulesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    for (const sub of [path.join('Http', 'Controllers'), 'Services']) {
+      const full = path.join(modulesDir, entry.name, sub);
+      if (fs.existsSync(full)) {
+        dirs.push(full);
+      }
+    }
+  }
+}
 
 function walk(dir) {
   let out = [];

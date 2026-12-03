@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.5.0-blue?style=for-the-badge" alt="Version" />
+  <img src="https://img.shields.io/badge/Version-2.9.0-blue?style=for-the-badge" alt="Version" />
   <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" />
   <img src="https://img.shields.io/badge/PHP-8.3+-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP" />
   <img src="https://img.shields.io/badge/Architecture-SOLID%20%2B%20Patterns-green?style=for-the-badge" alt="SOLID + Design Patterns" />
@@ -26,7 +26,7 @@
 
 ## 🌟 Overview
 
-The **Laravel Clean Pattern Master Skill** is a single, self-contained **Antigravity Plugin & Master Skill** extracted from production Laravel systems. It enforces SOLID principles, Design Patterns, strict separation of concerns, zero N+1 queries, full EN/AR localization, middleware security & AES-256-GCM response encryption, and Postman API collections — backed by copy-paste blueprints and executable audit scripts.
+The **Laravel Clean Pattern Master Skill** is a single, **project-agnostic Antigravity Plugin & Master Skill** for bootstrapping **any new Laravel project** (SaaS, E-Commerce, Marketplace, Booking, Fintech, Mobile/SPA API) or refactoring existing backends. It enforces SOLID principles, Design Patterns, strict separation of concerns, zero N+1 queries, full EN/AR localization, Day-1 security hardening, middleware & AES-256-GCM response encryption, and Postman API collections — backed by copy-paste blueprints and executable audit scripts.
 
 ## 🏗️ Core Architecture (5-Layer Clean Pattern)
 
@@ -40,12 +40,13 @@ Every backend feature follows a strict, predictable **5-Layer Clean Pattern**:
 
 ## 🚀 Key Features
 
+-   **🧩 Plug-and-Play Insert/Eject Modules**: Every domain (`Auth`, `Users`, `Catalog`, `Orders`, `Billing`) lives in its own self-contained `app/Modules/<ModuleName>/` with clean Repository Pattern, auto-discovery (`ModuleRegistryProvider`), Null Object fallbacks, and zero cross-module model leaks — drop in to insert, remove/disable to eject cleanly.
 -   **🧭 SOLID Principles & Design Patterns**: Enforces SRP, OCP, LSP, ISP, and DIP with pragmatic Laravel implementations of **Repository**, **Strategy**, **Decorator**, **Pipeline**, **Action**, **Factory/DTO**, **Value Object**, and **Observer/Events**.
 -   **🧱 Strict Repository Pattern**: Interface + implementation split with automated controller auditing (`audit-controllers.cjs`).
 -   **📦 Centralized API Responses**: Single `App\Support\ApiResponse` & base `Controller` helpers with zero raw `response()->json()` calls (`audit-responses.cjs`).
 -   **⚡ Zero N+1 Queries**: `Model::preventLazyLoading`, `with()` / `withCount()`, batched `Cache::many()`, and request-scoped memoization (`$this->app->scoped`).
 -   **🏷️ Typed Backed Enums**: PHP 8.1+ Enums with `label()`, `options()`, `fromCode()`, and live API rate delegation with static fallback.
--   **🛡️ Auth Security Hardening**: Cross-identifier lockouts (`user_id` + `phone` + `email`), CAPTCHA escalation, layered IP + phone rate limiting, and secure password updates.
+-   **🛡️ Auth & Project Security Hardening**: Day-1 security bootstrap checklist (secrets, `$fillable`, SQLi/IDOR/SSRF prevention, CORS & cookie hardening, upload validation, `composer audit`), cross-identifier lockouts (`user_id` + `phone` + `email`), CAPTCHA escalation, and layered IP + phone rate limiting.
 -   **🔐 Multi-Language, Security Headers & Encrypted Responses**: Global middleware stack (`SetAppLocale` → `SecurityHeaders` → `EncryptBrowserResponses`) with deterministic EN/AR locale negotiation, conditional HSTS, and opt-in **AES-256-GCM** encrypted JSON responses (`BrowserResponseCrypto`).
 -   **📮 Postman Collection Automation**: Standard Postman v2.1.0 collection generation & maintenance for every API project with `base_url`, `api_prefix`, `token`, `locale` variables and auto-token login scripts.
 -   **📡 Events & Real-Time Broadcasting**: `ShouldBroadcastNow`, `PrivateChannel` auth, minimal payloads, and non-blocking `Model::saved` queued jobs.
@@ -58,6 +59,7 @@ Laravel-Clean-Pattern/
 ├── assets/
 │   └── logo.svg                                    # Brand logo
 ├── plugin.json                                     # Native Antigravity plugin manifest
+├── SKILL.md                                        # Root Master Skill (Clawhub / standalone)
 ├── README.md                                       # Documentation & quickstart
 ├── rules/
 │   └── AGENTS.md                                   # Consolidated clean-architecture rules
@@ -65,6 +67,7 @@ Laravel-Clean-Pattern/
     └── laravel-clean-pattern/                      # Single Self-Contained Master Skill
         ├── SKILL.md                                # Complete merged skill guide & workflow
         ├── examples/
+        │   ├── ModuleServiceProviderTemplate.php
         │   ├── StrategyAndDecoratorTemplate.php
         │   ├── MiddlewareSecurityLocaleCrypto.php
         │   ├── postman_collection.template.json
@@ -121,7 +124,8 @@ node Laravel-Clean-Pattern/skills/laravel-clean-pattern/scripts/audit-translatio
 
 ## 🔗 Documentation
 
-- **Master Skill Guide**: [skills/laravel-clean-pattern/SKILL.md](./skills/laravel-clean-pattern/SKILL.md)
+- **Master Skill Guide (Clawhub Root)**: [SKILL.md](./SKILL.md)
+- **Plugin Skill Guide (Antigravity)**: [skills/laravel-clean-pattern/SKILL.md](./skills/laravel-clean-pattern/SKILL.md)
 - **Plugin Manifest**: [plugin.json](./plugin.json)
 - **Consolidated Architecture Rules**: [rules/AGENTS.md](./rules/AGENTS.md)
 - **Companion Mobile Skill**: [clawhub.ai/yahongie2014/react-native-clean-pattern](https://clawhub.ai/yahongie2014/react-native-clean-pattern)
@@ -136,4 +140,4 @@ node Laravel-Clean-Pattern/skills/laravel-clean-pattern/scripts/audit-translatio
 - **Website**: [coder79.me](https://coder79.me)
 
 ---
-*Generated by Antigravity · Laravel Clean Pattern Plugin v2.5.0*
+*Generated by Antigravity · Laravel Clean Pattern Plugin v2.9.0*

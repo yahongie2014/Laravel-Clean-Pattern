@@ -42,47 +42,74 @@ function extractPlaceholders(value) {
 }
 
 const baseLocale = locales[0];
-const baseFile = path.join(projectRoot, 'lang', baseLocale, 'messages.php');
-const baseMap = parsePhpLangArray(baseFile);
+const langRoots = [];
 
-if (!baseMap) {
-  console.error(`Base translation file not found: ${baseFile}`);
+const globalLangDir = path.join(projectRoot, 'lang');
+if (fs.existsSync(path.join(globalLangDir, baseLocale, 'messages.php'))) {
+  langRoots.push({ label: 'lang', dir: globalLangDir });
+}
+
+const modulesDir = path.join(projectRoot, 'app', 'Modules');
+if (fs.existsSync(modulesDir)) {
+  for (const entry of fs.readdirSync(modulesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const modLang = path.join(modulesDir, entry.name, 'Lang');
+    if (fs.existsSync(modLang)) {
+      langRoots.push({ label: `Modules/${entry.name}/Lang`, dir: modLang });
+    }
+  }
+}
+
+if (langRoots.length === 0) {
+  console.error(`No translation roots found under ${globalLangDir} or app/Modules/*/Lang`);
   process.exit(1);
 }
 
 let issues = 0;
+let totalKeys = 0;
 
-for (const locale of locales.slice(1)) {
-  const targetFile = path.join(projectRoot, 'lang', locale, 'messages.php');
-  const targetMap = parsePhpLangArray(targetFile);
-
-  if (!targetMap) {
-    console.error(`[MISSING FILE] ${targetFile}`);
+for (const { label, dir } of langRoots) {
+  const baseFile = path.join(dir, baseLocale, 'messages.php');
+  const baseMap = parsePhpLangArray(baseFile);
+  if (!baseMap) {
+    console.error(`[MISSING BASE FILE in ${label}] ${baseFile}`);
     issues++;
     continue;
   }
+  totalKeys += baseMap.size;
 
-  for (const [key, baseVal] of baseMap.entries()) {
-    if (!targetMap.has(key)) {
-      console.error(`[MISSING KEY in ${locale}] ${key}`);
+  for (const locale of locales.slice(1)) {
+    const targetFile = path.join(dir, locale, 'messages.php');
+    const targetMap = parsePhpLangArray(targetFile);
+
+    if (!targetMap) {
+      console.error(`[MISSING FILE in ${label}] ${targetFile}`);
       issues++;
       continue;
     }
 
-    const basePh = extractPlaceholders(baseVal);
-    const targetPh = extractPlaceholders(targetMap.get(key));
-    if (basePh.join(',') !== targetPh.join(',')) {
-      console.error(
-        `[PLACEHOLDER MISMATCH in ${locale}] ${key}: expected [${basePh.join(', ')}], got [${targetPh.join(', ')}]`
-      );
-      issues++;
-    }
-  }
+    for (const [key, baseVal] of baseMap.entries()) {
+      if (!targetMap.has(key)) {
+        console.error(`[MISSING KEY in ${label}/${locale}] ${key}`);
+        issues++;
+        continue;
+      }
 
-  for (const key of targetMap.keys()) {
-    if (!baseMap.has(key)) {
-      console.error(`[EXTRA KEY in ${locale} missing from ${baseLocale}] ${key}`);
-      issues++;
+      const basePh = extractPlaceholders(baseVal);
+      const targetPh = extractPlaceholders(targetMap.get(key));
+      if (basePh.join(',') !== targetPh.join(',')) {
+        console.error(
+          `[PLACEHOLDER MISMATCH in ${label}/${locale}] ${key}: expected [${basePh.join(', ')}], got [${targetPh.join(', ')}]`
+        );
+        issues++;
+      }
+    }
+
+    for (const key of targetMap.keys()) {
+      if (!baseMap.has(key)) {
+        console.error(`[EXTRA KEY in ${label}/${locale} missing from ${baseLocale}] ${key}`);
+        issues++;
+      }
     }
   }
 }
@@ -93,5 +120,5 @@ if (issues > 0) {
 }
 
 console.log(
-  `Translation parity audit PASSED: ${baseMap.size} keys matched across [${locales.join(', ')}] with identical placeholders.`
+  `Translation parity audit PASSED: ${totalKeys} keys matched across ${langRoots.length} root(s) [${locales.join(', ')}] with identical placeholders.`
 );
