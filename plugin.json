@@ -1,0 +1,9 @@
+{
+  "name": "laravel-clean-pattern",
+  "version": "2.1.0",
+  "description": "Production-grade Laravel + Expo clean architecture plugin: Repositories, Centralized API Responses, Enums, FormRequests, API Resources, Events & Broadcasting, Reusable Services & N+1 Prevention, Scoped Caching, Auth Hardening, Local Composer Packages, and Expo Component Architecture.",
+  "author": {
+    "name": "coder79",
+    "url": "https://coder79.me"
+  }
+}
