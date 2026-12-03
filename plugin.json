@@ -1,7 +1,7 @@
 {
   "name": "laravel-clean-pattern",
-  "version": "2.2.0",
-  "description": "Unified Laravel Clean Architecture master skill & rules: Repository Pattern, Centralized API Responses, Backed Enums, FormRequests, API Resources, Events & Real-Time Broadcasting, Reusable Services, Scoped Caching & N+1 Prevention, Auth Security Hardening, and Local Composer Packages.",
+  "version": "2.5.0",
+  "description": "Unified Laravel Clean Architecture master skill & rules grounded in SOLID principles and Design Patterns (Repository, Strategy, Decorator, Pipeline, Action, DTO/Value Object, Observer/Events), plus Centralized API Responses, Backed Enums, FormRequests, API Resources, Reusable Services, Scoped Caching & N+1 Prevention, Auth Security Hardening, Multi-Language Middleware, Security Headers, AES-256-GCM Encrypted Browser Responses, Postman Collections for APIs, and Local Composer Packages.",
   "author": {
     "name": "coder79",
     "url": "https://coder79.me"

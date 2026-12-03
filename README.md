@@ -1,15 +1,19 @@
 # 🚀 Clawhub Laravel Clean Pattern Master Skill
 
 <p align="center">
-  <b>The gold standard for production-grade Laravel APIs and Clean Architecture.</b><br />
-  Built with Repository Pattern, Centralized API Responses, Scoped Caching, Zero N+1 Queries, and Hardened Auth.
+  <img src="assets/logo.svg" width="220" alt="Laravel Clean Pattern Logo" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.2.0-blue?style=for-the-badge" alt="Version" />
+  <b>The gold standard for production-grade Laravel APIs and Clean Architecture.</b><br />
+  Built with SOLID Principles, Design Patterns, Repository Pattern, Centralized API Responses, Scoped Caching, Zero N+1 Queries, and Hardened Auth.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Version-2.5.0-blue?style=for-the-badge" alt="Version" />
   <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" />
   <img src="https://img.shields.io/badge/PHP-8.3+-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP" />
-  <img src="https://img.shields.io/badge/Clean--Pattern-Repository%20%2B%20DI-green?style=for-the-badge" alt="Clean Pattern" />
+  <img src="https://img.shields.io/badge/Architecture-SOLID%20%2B%20Patterns-green?style=for-the-badge" alt="SOLID + Design Patterns" />
 </p>
 
 <p align="center">
@@ -22,7 +26,7 @@
 
 ## 🌟 Overview
 
-The **Laravel Clean Pattern Master Skill** is a unified **Antigravity Plugin & Master Skill** extracted from production Laravel systems. It enforces strict separation of concerns, eliminates fat controllers and N+1 queries, standardizes JSON responses and localization (EN/AR), and ships with progressive reference guides, copy-paste blueprints, and executable audit scripts.
+The **Laravel Clean Pattern Master Skill** is a single, self-contained **Antigravity Plugin & Master Skill** extracted from production Laravel systems. It enforces SOLID principles, Design Patterns, strict separation of concerns, zero N+1 queries, full EN/AR localization, middleware security & AES-256-GCM response encryption, and Postman API collections — backed by copy-paste blueprints and executable audit scripts.
 
 ## 🏗️ Core Architecture (5-Layer Clean Pattern)
 
@@ -36,11 +40,14 @@ Every backend feature follows a strict, predictable **5-Layer Clean Pattern**:
 
 ## 🚀 Key Features
 
+-   **🧭 SOLID Principles & Design Patterns**: Enforces SRP, OCP, LSP, ISP, and DIP with pragmatic Laravel implementations of **Repository**, **Strategy**, **Decorator**, **Pipeline**, **Action**, **Factory/DTO**, **Value Object**, and **Observer/Events**.
 -   **🧱 Strict Repository Pattern**: Interface + implementation split with automated controller auditing (`audit-controllers.cjs`).
 -   **📦 Centralized API Responses**: Single `App\Support\ApiResponse` & base `Controller` helpers with zero raw `response()->json()` calls (`audit-responses.cjs`).
 -   **⚡ Zero N+1 Queries**: `Model::preventLazyLoading`, `with()` / `withCount()`, batched `Cache::many()`, and request-scoped memoization (`$this->app->scoped`).
 -   **🏷️ Typed Backed Enums**: PHP 8.1+ Enums with `label()`, `options()`, `fromCode()`, and live API rate delegation with static fallback.
 -   **🛡️ Auth Security Hardening**: Cross-identifier lockouts (`user_id` + `phone` + `email`), CAPTCHA escalation, layered IP + phone rate limiting, and secure password updates.
+-   **🔐 Multi-Language, Security Headers & Encrypted Responses**: Global middleware stack (`SetAppLocale` → `SecurityHeaders` → `EncryptBrowserResponses`) with deterministic EN/AR locale negotiation, conditional HSTS, and opt-in **AES-256-GCM** encrypted JSON responses (`BrowserResponseCrypto`).
+-   **📮 Postman Collection Automation**: Standard Postman v2.1.0 collection generation & maintenance for every API project with `base_url`, `api_prefix`, `token`, `locale` variables and auto-token login scripts.
 -   **📡 Events & Real-Time Broadcasting**: `ShouldBroadcastNow`, `PrivateChannel` auth, minimal payloads, and non-blocking `Model::saved` queued jobs.
 -   **📦 First-Party Local Composer Packages**: Migrating dependencies into `packages/<vendor>/<name>` with PSR-4 autoloading and Laravel auto-discovery.
 
@@ -48,29 +55,43 @@ Every backend feature follows a strict, predictable **5-Layer Clean Pattern**:
 
 ```text
 Laravel-Clean-Pattern/
+├── assets/
+│   └── logo.svg                                    # Brand logo
 ├── plugin.json                                     # Native Antigravity plugin manifest
 ├── README.md                                       # Documentation & quickstart
 ├── rules/
 │   └── AGENTS.md                                   # Consolidated clean-architecture rules
 └── skills/
-    └── laravel-clean-pattern/                      # Unified Master Skill
-        ├── SKILL.md                                # Main skill instructions & workflow
-        ├── references/
-        │   ├── repository-and-responses.md
-        │   ├── enums-requests-resources.md
-        │   └── events-services-caching-security.md
+    └── laravel-clean-pattern/                      # Single Self-Contained Master Skill
+        ├── SKILL.md                                # Complete merged skill guide & workflow
         ├── examples/
+        │   ├── StrategyAndDecoratorTemplate.php
+        │   ├── MiddlewareSecurityLocaleCrypto.php
+        │   ├── postman_collection.template.json
         │   ├── RepositoryTemplate.php
         │   ├── ApiResponse.php
         │   └── ScopedSnapshotService.php
         └── scripts/
             ├── audit-controllers.cjs
-            └── audit-responses.cjs
+            ├── audit-responses.cjs
+            └── audit-translations.cjs
 ```
 
 ## ⚙️ Installation & Verification
 
-### Install as a Native Antigravity Plugin (Recommended)
+### Install via Clawhub CLI (Recommended)
+
+```bash
+bun clawdhub install laravel-clean-pattern
+```
+
+Or with npm / npx:
+
+```bash
+npx clawdhub install laravel-clean-pattern
+```
+
+### Manual Antigravity Plugin Install
 
 ```bash
 # Workspace-scoped (shared via Git)
@@ -93,6 +114,9 @@ node Laravel-Clean-Pattern/skills/laravel-clean-pattern/scripts/audit-responses.
 
 # Verify thin controllers (0 direct DB/Eloquent queries)
 node Laravel-Clean-Pattern/skills/laravel-clean-pattern/scripts/audit-controllers.cjs app/Http/Controllers
+
+# Verify 100% EN/AR translation key & placeholder parity
+node Laravel-Clean-Pattern/skills/laravel-clean-pattern/scripts/audit-translations.cjs . en,ar
 ```
 
 ## 🔗 Documentation
@@ -112,4 +136,4 @@ node Laravel-Clean-Pattern/skills/laravel-clean-pattern/scripts/audit-controller
 - **Website**: [coder79.me](https://coder79.me)
 
 ---
-*Generated by Antigravity · Laravel Clean Pattern Plugin v2.2.0*
+*Generated by Antigravity · Laravel Clean Pattern Plugin v2.5.0*
